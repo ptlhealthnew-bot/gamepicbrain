@@ -181,6 +181,7 @@ export default function App() {
             soundEnabled={soundEnabled}
             onQuestionSolved={handleQuestionSolved}
             onNextQuestion={handleNextQuestion}
+            onGoHome={handleGoHome}
           />
         )}
 
@@ -197,6 +198,12 @@ export default function App() {
           />
         )}
       </div>
+
+      <footer className="w-full bg-white border-t-2 border-[#D6D3CD] py-5 px-4 sm:px-6 text-center">
+        <p className="text-[20px] font-medium text-[#44403C]">
+          พัฒนาเกมส์โดย.. นายอดิศร ชุมคช กลุ่มงานสุขศึกษา โรงพยาบาลพัทลุง
+        </p>
+      </footer>
     </div>
   );
 }

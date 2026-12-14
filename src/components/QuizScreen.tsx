@@ -7,6 +7,7 @@ import {
   Clock,
   Sparkles,
   RotateCcw,
+  Home,
 } from 'lucide-react';
 import {
   GameMode,
@@ -32,6 +33,7 @@ interface QuizScreenProps {
   soundEnabled: boolean;
   onQuestionSolved: (wasFirstTry: boolean) => void;
   onNextQuestion: () => void;
+  onGoHome: () => void;
 }
 
 export const QuizScreen: React.FC<QuizScreenProps> = ({
@@ -43,6 +45,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
   soundEnabled,
   onQuestionSolved,
   onNextQuestion,
+  onGoHome,
 }) => {
   const [memorySecondsLeft, setMemorySecondsLeft] = useState<number>(
     mode === 'memory' ? MEMORY_PREVIEW_SECONDS : 0
@@ -398,6 +401,18 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
           })}
         </div>
       </section>
+
+      {/* Bottom Back to Home button */}
+      <div className="mt-8 flex justify-center">
+        <button
+          type="button"
+          onClick={onGoHome}
+          className="min-h-[56px] px-7 py-3 rounded-xl bg-white hover:bg-[#F5F5F4] border-2 border-[#D6D3CD] text-[#1C1917] font-display text-[22px] font-semibold inline-flex items-center justify-center gap-3 transition-colors focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] whitespace-nowrap shrink-0"
+        >
+          <Home className="w-6 h-6 text-[#44403C]" aria-hidden="true" />
+          <span>กลับหน้าหลัก</span>
+        </button>
+      </div>
     </main>
   );
 };

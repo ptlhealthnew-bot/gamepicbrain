@@ -128,7 +128,7 @@ export const SummaryScreen: React.FC<SummaryScreenProps> = ({
             className="w-full sm:w-auto min-w-[260px] min-h-[64px] px-8 py-4 rounded-2xl bg-white hover:bg-[#F5F5F4] border-2 border-[#D6D3CD] text-[#1C1917] font-display text-[24px] font-bold inline-flex items-center justify-center gap-3 transition-colors focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] whitespace-nowrap shrink-0"
           >
             <Home className="w-7 h-7 text-[#44403C]" aria-hidden="true" />
-            <span>เปลี่ยนโหมดการเล่น</span>
+            <span>กลับหน้าหลัก</span>
           </button>
         </div>
       </section>
