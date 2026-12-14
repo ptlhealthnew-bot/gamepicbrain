@@ -77,7 +77,7 @@ export const GameHeader: React.FC<GameHeaderProps> = ({
               className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[48px] rounded-xl border-2 border-[#D6D3CD] bg-white text-[#1C1917] text-[20px] font-semibold hover:bg-[#F5F5F4] focus-visible:outline-4 focus-visible:outline-[#0F766E] transition-colors whitespace-nowrap shrink-0"
             >
               <Home className="w-6 h-6 text-[#44403C]" aria-hidden="true" />
-              <span>กลับหน้าหลัก</span>
+              <span>ยกเลิก</span>
             </button>
           )}
         </div>

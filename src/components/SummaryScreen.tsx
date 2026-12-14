@@ -42,7 +42,6 @@ export const SummaryScreen: React.FC<SummaryScreenProps> = ({
   onPlayAgain,
   onBackToMenu,
 }) => {
-  const modeLabel = mode === 'observation' ? 'โหมดสังเกต' : 'โหมดฝึกความจำ';
   const evaluationText = getEvaluationMessage(score);
 
   return (
@@ -53,11 +52,11 @@ export const SummaryScreen: React.FC<SummaryScreenProps> = ({
         </div>
 
         <h1 className="font-display text-[30px] sm:text-[38px] font-bold text-[#1C1917] mb-3">
-          สรุปผลคะแนนการฝึกสมอง
+          สรุปผลคะแนนการฝึกความจำ
         </h1>
 
         <p className="text-[22px] text-[#44403C] mb-6">
-          คุณเล่นครบทั้ง {totalQuestions} ข้อใน{modeLabel}เรียบร้อยแล้ว
+          คุณเล่นครบทั้ง {totalQuestions} ข้อเรียบร้อยแล้ว
         </p>
 
         {/* Big Score Block */}
@@ -69,7 +68,7 @@ export const SummaryScreen: React.FC<SummaryScreenProps> = ({
             {score} / {totalQuestions}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 text-[20px] font-semibold text-[#44403C] mt-3 tabular-nums">
-            <span>สถิติสูงสุดในโหมดนี้: {bestScore} / {totalQuestions}</span>
+            <span>สถิติสูงสุดของคุณ: {bestScore} / {totalQuestions}</span>
             {isNewBest && (
               <>
                 <span aria-hidden="true" className="text-[#A8A29E]">
@@ -128,7 +127,7 @@ export const SummaryScreen: React.FC<SummaryScreenProps> = ({
             className="w-full sm:w-auto min-w-[260px] min-h-[64px] px-8 py-4 rounded-2xl bg-white hover:bg-[#F5F5F4] border-2 border-[#D6D3CD] text-[#1C1917] font-display text-[24px] font-bold inline-flex items-center justify-center gap-3 transition-colors focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] whitespace-nowrap shrink-0"
           >
             <Home className="w-7 h-7 text-[#44403C]" aria-hidden="true" />
-            <span>กลับหน้าหลัก</span>
+            <span>ยกเลิก</span>
           </button>
         </div>
       </section>

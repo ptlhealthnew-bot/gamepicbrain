@@ -12,7 +12,7 @@ import {
   createShuffledOptions,
 } from './data/questions';
 import { GameHeader } from './components/GameHeader';
-import { TitleScreen, BestScores } from './components/TitleScreen';
+import { TitleScreen } from './components/TitleScreen';
 import { QuizScreen } from './components/QuizScreen';
 import { SummaryScreen, CategoryScore } from './components/SummaryScreen';
 import { playVictorySound } from './utils/sound';
@@ -20,25 +20,27 @@ import { playVictorySound } from './utils/sound';
 type GameState = 'TITLE_MENU' | 'PLAYING' | 'GAME_OVER';
 
 const STORAGE_KEY = 'senior_visual_match_best_scores_v1';
+const MEMORY_MODE: GameMode = 'memory';
 
-function loadBestScores(): BestScores {
+function loadBestMemoryScore(): number | null {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { observation: null, memory: null };
-    const parsed = JSON.parse(raw) as Partial<BestScores>;
-    return {
-      observation:
-        typeof parsed.observation === 'number' ? parsed.observation : null,
-      memory: typeof parsed.memory === 'number' ? parsed.memory : null,
-    };
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { memory?: unknown };
+    return typeof parsed.memory === 'number' ? parsed.memory : null;
   } catch {
-    return { observation: null, memory: null };
+    return null;
   }
 }
 
-function saveBestScores(scores: BestScores): void {
+function saveBestMemoryScore(memoryScore: number): void {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(scores));
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const existing = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ ...existing, memory: memoryScore })
+    );
   } catch {
     // Ignore storage quota errors
   }
@@ -46,12 +48,13 @@ function saveBestScores(scores: BestScores): void {
 
 export default function App() {
   const [gameState, setGameState] = useState<GameState>('TITLE_MENU');
-  const [mode, setMode] = useState<GameMode>('observation');
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [questionIndex, setQuestionIndex] = useState<number>(0);
   const [firstTryResults, setFirstTryResults] = useState<boolean[]>([]);
   const [roundOptions, setRoundOptions] = useState<ShuffledOption[][]>([]);
-  const [bestScores, setBestScores] = useState<BestScores>(() => loadBestScores());
+  const [bestScore, setBestScore] = useState<number | null>(() =>
+    loadBestMemoryScore()
+  );
   const [isNewBest, setIsNewBest] = useState<boolean>(false);
 
   const totalQuestions = PUZZLE_QUESTIONS.length;
@@ -61,21 +64,17 @@ export default function App() {
     [firstTryResults]
   );
 
-  const startNewRound = useCallback(
-    (targetMode: GameMode) => {
-      const generatedOptions = PUZZLE_QUESTIONS.map(() =>
-        createShuffledOptions()
-      );
-      setMode(targetMode);
-      setRoundOptions(generatedOptions);
-      setQuestionIndex(0);
-      setFirstTryResults([]);
-      setIsNewBest(false);
-      setGameState('PLAYING');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    },
-    []
-  );
+  const startNewRound = useCallback(() => {
+    const generatedOptions = PUZZLE_QUESTIONS.map(() =>
+      createShuffledOptions()
+    );
+    setRoundOptions(generatedOptions);
+    setQuestionIndex(0);
+    setFirstTryResults([]);
+    setIsNewBest(false);
+    setGameState('PLAYING');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
 
   const handleQuestionSolved = useCallback(
     (wasFirstTry: boolean) => {
@@ -90,19 +89,14 @@ export default function App() {
   const handleNextQuestion = useCallback(() => {
     if (questionIndex + 1 >= totalQuestions) {
       const finalScore = firstTryResults.filter(Boolean).length;
-      const previousBest = bestScores[mode];
-      const beatBest = previousBest === null || finalScore > previousBest;
+      const beatBest = bestScore === null || finalScore > bestScore;
       const updatedBest =
-        previousBest === null ? finalScore : Math.max(previousBest, finalScore);
+        bestScore === null ? finalScore : Math.max(bestScore, finalScore);
 
       if (beatBest) {
-        const nextBestScores: BestScores = {
-          ...bestScores,
-          [mode]: updatedBest,
-        };
-        setBestScores(nextBestScores);
-        saveBestScores(nextBestScores);
-        setIsNewBest(previousBest !== null && finalScore > previousBest);
+        setBestScore(updatedBest);
+        saveBestMemoryScore(updatedBest);
+        setIsNewBest(bestScore !== null && finalScore > bestScore);
       } else {
         setIsNewBest(false);
       }
@@ -114,7 +108,7 @@ export default function App() {
       setQuestionIndex((prev) => prev + 1);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-  }, [questionIndex, totalQuestions, firstTryResults, bestScores, mode, soundEnabled]);
+  }, [questionIndex, totalQuestions, firstTryResults, bestScore, soundEnabled]);
 
   const handleGoHome = useCallback(() => {
     setGameState('TITLE_MENU');
@@ -154,7 +148,7 @@ export default function App() {
         currentQuestionNumber={questionIndex + 1}
         totalQuestions={totalQuestions}
         score={score}
-        mode={mode}
+        mode={MEMORY_MODE}
         soundEnabled={soundEnabled}
         onToggleSound={() => setSoundEnabled((prev) => !prev)}
         onGoHome={handleGoHome}
@@ -163,10 +157,8 @@ export default function App() {
       <div className="flex-1">
         {gameState === 'TITLE_MENU' && (
           <TitleScreen
-            selectedMode={mode}
-            onSelectMode={setMode}
-            onStartGame={() => startNewRound(mode)}
-            bestScores={bestScores}
+            onStartGame={startNewRound}
+            bestScore={bestScore}
           />
         )}
 
@@ -176,7 +168,7 @@ export default function App() {
             question={currentQuestion}
             questionIndex={questionIndex}
             totalQuestions={totalQuestions}
-            mode={mode}
+            mode={MEMORY_MODE}
             options={currentOptions}
             soundEnabled={soundEnabled}
             onQuestionSolved={handleQuestionSolved}
@@ -189,11 +181,11 @@ export default function App() {
           <SummaryScreen
             score={score}
             totalQuestions={totalQuestions}
-            mode={mode}
-            bestScore={bestScores[mode] ?? score}
+            mode={MEMORY_MODE}
+            bestScore={bestScore ?? score}
             isNewBest={isNewBest}
             categoryBreakdown={categoryBreakdown}
-            onPlayAgain={() => startNewRound(mode)}
+            onPlayAgain={startNewRound}
             onBackToMenu={handleGoHome}
           />
         )}

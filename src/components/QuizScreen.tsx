@@ -248,36 +248,21 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
       {/* FEEDBACK & NEXT BUTTON BANNER */}
       <section aria-live="polite" className="mb-6">
         {feedbackType === 'correct' && (
-          <div className="bg-[#F0FDF4] border-3 border-[#15803D] rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4 animate-pop-in">
-            <div className="flex items-center gap-4 text-center sm:text-left">
-              <CheckCircle2
-                className="w-12 h-12 text-[#15803D] shrink-0"
-                aria-hidden="true"
-              />
-              <div>
-                <p className="font-display text-[24px] font-bold text-[#14532D]">
-                  {feedbackMessage}
-                </p>
-                <p className="text-[20px] text-[#166534]">
-                  {wrongIndices.length === 0
-                    ? 'ได้รับ 1 คะแนน (ตอบถูกตั้งแต่ครั้งแรก)'
-                    : 'ยอดเยี่ยมมาก ที่พยายามจนหาภาพที่ถูกต้องเจอ'}
-                </p>
-              </div>
+          <div className="bg-[#F0FDF4] border-3 border-[#15803D] rounded-2xl p-5 flex items-center justify-center gap-4 text-center sm:text-left animate-pop-in">
+            <CheckCircle2
+              className="w-12 h-12 text-[#15803D] shrink-0"
+              aria-hidden="true"
+            />
+            <div>
+              <p className="font-display text-[24px] font-bold text-[#14532D]">
+                {feedbackMessage}
+              </p>
+              <p className="text-[20px] text-[#166534]">
+                {wrongIndices.length === 0
+                  ? 'ได้รับ 1 คะแนน (ตอบถูกตั้งแต่ครั้งแรก) กดปุ่ม "ข้อถัดไป" ด้านล่างได้เลย'
+                  : 'ยอดเยี่ยมมาก กดปุ่ม "ข้อถัดไป" ด้านล่างเพื่อเล่นต่อ'}
+              </p>
             </div>
-
-            <button
-              type="button"
-              onClick={onNextQuestion}
-              className="w-full sm:w-auto min-h-[60px] px-8 py-3.5 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white font-display text-[22px] font-bold inline-flex items-center justify-center gap-3 shadow-sm transition-colors focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] whitespace-nowrap shrink-0"
-            >
-              <span>
-                {questionIndex + 1 >= totalQuestions
-                  ? 'ดูสรุปผลคะแนน'
-                  : 'ข้อถัดไป'}
-              </span>
-              <ArrowRight className="w-7 h-7" aria-hidden="true" />
-            </button>
           </div>
         )}
 
@@ -402,16 +387,31 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({
         </div>
       </section>
 
-      {/* Bottom Back to Home button */}
-      <div className="mt-8 flex justify-center">
+      {/* Bottom Action Row: Cancel & Next Question aligned together */}
+      <div className="mt-8 flex flex-col-reverse sm:flex-row items-center justify-center gap-4">
         <button
           type="button"
           onClick={onGoHome}
-          className="min-h-[56px] px-7 py-3 rounded-xl bg-white hover:bg-[#F5F5F4] border-2 border-[#D6D3CD] text-[#1C1917] font-display text-[22px] font-semibold inline-flex items-center justify-center gap-3 transition-colors focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] whitespace-nowrap shrink-0"
+          className="w-full sm:w-auto min-w-[200px] min-h-[60px] px-8 py-3.5 rounded-xl bg-white hover:bg-[#F5F5F4] border-2 border-[#D6D3CD] text-[#1C1917] font-display text-[22px] font-semibold inline-flex items-center justify-center gap-3 transition-colors focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] whitespace-nowrap shrink-0"
         >
           <Home className="w-6 h-6 text-[#44403C]" aria-hidden="true" />
-          <span>กลับหน้าหลัก</span>
+          <span>ยกเลิก</span>
         </button>
+
+        {isSolved && (
+          <button
+            type="button"
+            onClick={onNextQuestion}
+            className="w-full sm:w-auto min-w-[240px] min-h-[60px] px-8 py-3.5 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white font-display text-[22px] font-bold inline-flex items-center justify-center gap-3 shadow-sm transition-colors focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] whitespace-nowrap shrink-0 animate-pop-in"
+          >
+            <span>
+              {questionIndex + 1 >= totalQuestions
+                ? 'ดูสรุปผลคะแนน'
+                : 'ข้อถัดไป'}
+            </span>
+            <ArrowRight className="w-7 h-7" aria-hidden="true" />
+          </button>
+        )}
       </div>
     </main>
   );
